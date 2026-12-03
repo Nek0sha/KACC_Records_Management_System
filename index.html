@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KESHIE | Records Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="lavender">
+<div id="keshieLoginScreen" class="keshie-login-screen">
+    <div class="keshie-login-card">
+        <div class="keshie-login-brand">
+            <span class="keshie-login-badge">ISO 15489 COMPLIANT</span>
+            <h1>KESHIE</h1>
+            <p class="keshie-login-org">KACC Construction Sdn. Bhd.</p>
+            <p class="keshie-login-desc">
+                Centralized Electronic Document &amp; Records Management System for project documentation, departmental governance, and retention compliance.
+            </p>
+            <ul class="keshie-login-highlights">
+                <li>Functional Series Classification &amp; Indexing</li>
+                <li>Role-Based Security &amp; Audit Trail</li>
+                <li>Automated Retention &amp; Disposition Control</li>
+            </ul>
+        </div>
+
+        <form id="keshieLoginForm" class="keshie-login-form">
+            <div class="keshie-login-header">
+                <h2>Staff Sign In</h2>
+                <p>Enter your KACC Staff ID or corporate email to continue</p>
+            </div>
+
+            <div class="keshie-field">
+                <label for="keshieLoginId">Email or Staff ID</label>
+                <input id="keshieLoginId" type="text" required placeholder="e.g. aina.finance@kacc.com.my or EMP-001" autocomplete="username">
+            </div>
+
+            <div class="keshie-field">
+                <label for="keshieLoginPass">Password</label>
+                <div class="keshie-pass-wrap">
+                    <input id="keshieLoginPass" type="password" required placeholder="Enter your password" autocomplete="current-password">
+                    <button type="button" id="keshieTogglePass" class="keshie-pass-toggle" aria-label="Show password">Show</button>
+                </div>
+            </div>
+
+            <div id="keshieLoginErr" class="keshie-login-err" role="alert"></div>
+
+            <button type="submit" class="keshie-login-btn">Sign In to Workspace</button>
+
+            <p class="keshie-login-footnote">Authorized KACC Construction personnel only. All access attempts are logged.</p>
+        </form>
+    </div>
+</div>
+
+<div id="keshieDashboardWrap" style="display:none;">
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="sidebar-top">
+            <div class="logo">
+                <h2>KESHIE</h2>
+                <p id="sidebarOrgName">KACC Construction Sdn. Bhd.</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <span class="nav-section-label">Main menu</span>
+                <a href="#" class="nav-link active" data-page="dashboard">Dashboard</a>
+                <a href="#" class="nav-link" data-page="search">Search Records</a>
+
+                <div class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-btn" id="departmentDropdown">
+                        <span>Departmental Records</span>
+                        <span class="dropdown-arrow">⌄</span>
+                    </button>
+
+                    <div class="nav-submenu" id="departmentSubmenu">
+                        <a href="#" class="nav-link" data-page="records">All Records</a>
+                        <a href="#" class="nav-link" data-department="Finance">Finance</a>
+                        <a href="#" class="nav-link" data-department="Engineering">Engineering</a>
+                        <a href="#" class="nav-link" data-department="QS">Quantity Surveying (QS)</a>
+                        <a href="#" class="nav-link" data-department="Administration">Administration</a>
+                        <a href="#" class="nav-link" data-department="Human Resources">Human Resources</a>
+                    </div>
+                </div>
+
+                <a href="#" class="nav-link" data-page="correspondence">Correspondence</a>
+
+                <span class="nav-section-label">Governance</span>
+                <a href="#" class="nav-link" data-page="retention" id="navRetentionItem">Retention Alerts</a>
+                <a href="#" class="nav-link" data-page="audit" id="navAuditItem">Security Audit Log</a>
+                <a href="#" class="nav-link" data-page="users">User Management</a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <a href="#" class="nav-link" data-page="settings">Settings</a>
+
+            <div class="sidebar-account">
+                <span class="nav-section-label">Account</span>
+                <div class="sidebar-account-row">
+                    <div class="avatar" id="sidebarAvatar">DC</div>
+                    <div class="sidebar-account-meta">
+                        <strong id="sidebarUserName">Document Controller</strong>
+                        <span id="sidebarUserRole">Staff</span>
+                    </div>
+                </div>
+                <button type="button" id="keshieLogoutBtn" class="logout-btn">Log Out</button>
+            </div>
+        </div>
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="topbar-title-group">
+                <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" title="Toggle Sidebar" aria-label="Toggle Sidebar">☰</button>
+                <div>
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p id="pageSubtitle">Welcome to KESHIE Records Management System</p>
+                </div>
+            </div>
+
+            <div class="profile">
+                <p id="datetime"></p>
+            </div>
+        </header>
+
+
+        <section class="page-section active" id="dashboardPage">
+
+            <section class="welcome-banner">
+                <div>
+                    <h2>Welcome back!</h2>
+                    <p>Manage and monitor your records and correspondence efficiently.</p>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Records</h3>
+                    <h2 id="totalRecords">0</h2>
+                    <p>Registered records</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Incoming Correspondence</h3>
+                    <h2 id="incomingCount">0</h2>
+                    <p>Received correspondence</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Outgoing Correspondence</h3>
+                    <h2 id="outgoingCount">0</h2>
+                    <p>Sent correspondence</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Departments</h3>
+                    <h2>5</h2>
+                    <p>Registered departments</p>
+                </div>
+            </section>
+
+            <section class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Recent Records</h2>
+                        <p>Recently registered records in the system</p>
+                    </div>
+
+                    <button type="button" id="openRegisterForm">+ Register New Record</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Record ID</th>
+                                <th>Record Title</th>
+                                <th>Department</th>
+                                <th>Registration Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </section>
+
+
+        <section class="page-section" id="recordsPage">
+
+            <section class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Records Repository</h2>
+                        <p>Register, organise, manage and retrieve departmental records.</p>
+                    </div>
+
+                    <button type="button" id="openRecordsRegister">+ Register New Record</button>
+                </div>
+
+                <div class="records-summary">
+                    <div class="mini-stat">
+                        <span>Total Active Records</span>
+                        <strong id="activeRecordCount">0</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <span>Electronic Records</span>
+                        <strong id="electronicRecordCount">0</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <span>Physical Records</span>
+                        <strong id="physicalRecordCount">0</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <span>Deleted Records</span>
+                        <strong id="deletedRecordCount">0</strong>
+                    </div>
+                </div>
+
+                <div class="filter-panel">
+                    <div class="filter-field">
+                        <label for="recordsSearch">Search records</label>
+                        <input type="text" id="recordsSearch" placeholder="Search ID, title or classification...">
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="departmentFilter">Department</label>
+                        <select id="departmentFilter">
+                            <option value="">All Departments</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="QS">QS</option>
+                            <option value="Administration">Administration</option>
+                            <option value="Human Resources">Human Resources</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="formatFilter">Record Format</label>
+                        <select id="formatFilter">
+                            <option value="">All Formats</option>
+                            <option value="Electronic">Electronic</option>
+                            <option value="Physical">Physical</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="statusFilter">Status</label>
+                        <select id="statusFilter">
+                            <option value="">All Statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="secondary-btn" id="clearFilters">Clear Filters</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Record ID</th>
+                                <th>Record Title</th>
+                                <th>Department</th>
+                                <th>Classification</th>
+                                <th>Format</th>
+                                <th>Registration Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTable"></tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span id="recordsResultCount">0 records</span>
+                </div>
+            </section>
+
+            <section class="content-card recycle-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Recycle Bin</h2>
+                        <p>Review records that have been moved to the Recycle Bin.</p>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Record ID</th>
+                                <th>Record Title</th>
+                                <th>Department</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recycleTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </section>
+
+
+        <section class="page-section" id="searchPage">
+            <section class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Search Records</h2>
+                        <p>Search records using ID, title, department or classification.</p>
+                    </div>
+                </div>
+
+                <div class="search-container">
+                    <input type="text" id="recordSearch" placeholder="Enter your search...">
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Record ID</th>
+                                <th>Record Title</th>
+                                <th>Department</th>
+                                <th>Classification</th>
+                                <th>Registration Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="searchTable"></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+
+        <section class="page-section" id="departmentPage">
+            <section class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2 id="departmentTitle">Department Records</h2>
+                        <p>Records registered under this department.</p>
+                    </div>
+
+                    <button type="button" id="departmentRegisterButton">+ Register New Record</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Record ID</th>
+                                <th>Record Title</th>
+                                <th>Classification</th>
+                                <th>Format</th>
+                                <th>Registration Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="departmentTable"></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+
+        <section class="page-section" id="correspondencePage">
+            <section class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Correspondence Management</h2>
+                        <p>Log and track incoming and outgoing official letters.</p>
+                    </div>
+
+                    <button type="button" id="openCorrForm">+ Register Correspondence</button>
+                </div>
+
+                <div class="records-summary">
+                    <div class="mini-stat">
+                        <span>Total Correspondence</span>
+                        <strong id="corrTotalCount">0</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <span>Incoming Letters</span>
+                        <strong id="corrIncomingCount">0</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <span>Outgoing Letters</span>
+                        <strong id="corrOutgoingCount">0</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <span>Pending Action</span>
+                        <strong id="corrPendingCount">0</strong>
+                    </div>
+                </div>
+
+                <div class="filter-panel">
+                    <div class="filter-field">
+                        <label for="corrSearch">Search correspondence</label>
+                        <input type="text" id="corrSearch" placeholder="Search ref no, subject, sender/recipient...">
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="corrTypeFilter">Type</label>
+                        <select id="corrTypeFilter">
+                            <option value="">All Types</option>
+                            <option value="Incoming">Incoming</option>
+                            <option value="Outgoing">Outgoing</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="corrDeptFilter">Department</label>
+                        <select id="corrDeptFilter">
+                            <option value="">All Departments</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="QS">QS</option>
+                            <option value="Administration">Administration</option>
+                            <option value="Human Resources">Human Resources</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="corrStatusFilter">Status</label>
+                        <select id="corrStatusFilter">
+                            <option value="">All Statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Reviewed">Reviewed</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="secondary-btn" id="clearCorrFilters">Clear Filters</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ref No</th>
+                                <th>Subject</th>
+                                <th>Type</th>
+                                <th>Sender / Recipient</th>
+                                <th>Department</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="correspondenceTable"></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+
+        <section class="page-section" id="retentionPage">
+            <section class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Retention &amp; Disposition</h2>
+                        <p>Monitor legal retention dates, archive due records, or dispose expired files.</p>
+                    </div>
+
+                    <button type="button" id="runRetentionBtn">Run Due Disposition</button>
+                </div>
+
+                <div id="retentionSummary" class="stats-grid"></div>
+
+                <div id="retentionList" class="table-container"></div>
+            </section>
+        </section>
+
+
+        <section class="page-section" id="auditPage">
+            <section class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Security &amp; Audit Log</h2>
+                        <p>Restricted to Document Controller, HOD, CEO, and Administrator.</p>
+                    </div>
+
+                    <button type="button" id="refreshAuditBtn" class="secondary-btn">Refresh Log</button>
+                </div>
+
+                <div id="auditList" class="table-container"></div>
+            </section>
+        </section>
+
+
+        <section class="page-section" id="usersPage">
+            <section class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>User Management</h2>
+                        <p>Manage staff accounts, departments, and system access roles.</p>
+                    </div>
+
+                    <button type="button" id="openUserForm">+ Add User</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Staff ID</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+
+        <section class="page-section" id="settingsPage">
+            <div class="settings-grid">
+                <section class="content-card">
+                    <div class="section-header">
+                        <div>
+                            <h2>System Preferences</h2>
+                            <p>Customize organization info, active profile, and profile picture.</p>
+                        </div>
+                    </div>
+
+                    <form id="settingsForm" class="form-grid">
+                        <div class="form-group">
+                            <label for="settingOrgName">Organization Name</label>
+                            <input type="text" id="settingOrgName" value="KACC Construction Sdn. Bhd.">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="settingProfileName">Active Profile Display Name</label>
+                            <input type="text" id="settingProfileName" value="Document Controller">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="profilePicInput">Profile Picture</label>
+                            <div class="profile-pic-upload">
+                                <div class="avatar avatar-lg" id="settingsAvatarPreview">DC</div>
+                                <div class="profile-pic-controls">
+                                    <input type="file" id="profilePicInput" accept="image/png,image/jpeg,image/webp">
+                                    <small class="field-hint">PNG, JPG, or WebP (max 2 MB). Saved automatically for your account.</small>
+                                    <button type="button" id="removeProfilePicBtn" class="secondary-btn" style="margin-top:8px;width:fit-content;">Remove Photo</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <button type="button" id="saveSettingsBtn" class="save-btn fit-btn">Save Preferences</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="content-card">
+                    <div class="section-header">
+                        <div>
+                            <h2>Data &amp; Backup</h2>
+                            <p>Export a JSON backup of your records or reset demo data.</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button type="button" id="exportDataBtn" class="secondary-btn">Export JSON Backup</button>
+                        <button type="button" id="resetDemoBtn" class="danger-btn">Reset Demo Data</button>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+
+<div class="modal-overlay" id="recordModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2 id="recordModalTitle">Register New Record</h2>
+                <p>Enter the required record information below.</p>
+            </div>
+            <button type="button" id="closeRegisterForm" class="close-btn">&times;</button>
+        </div>
+
+        <form id="recordForm">
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="recordId">Record ID</label>
+                    <input type="text" id="recordId" placeholder="e.g. 004" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="recordTitle">Record Title</label>
+                    <input type="text" id="recordTitle" placeholder="Enter record title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="recordDepartment">Department</label>
+                    <select id="recordDepartment" required>
+                        <option value="">Select Department</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="QS">QS</option>
+                        <option value="Administration">Administration</option>
+                        <option value="Human Resources">Human Resources</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="classificationCode">Classification Code</label>
+                    <input type="text" id="classificationCode" placeholder="Select a department first" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="recordSubSeries">Sub-Series / Activity</label>
+                    <select id="recordSubSeries" name="subSeries">
+                        <option value="General Operations">General Operations</option>
+                        <option value="Tender & Procurement">Tender &amp; Procurement</option>
+                        <option value="Site Progress & Quality">Site Progress &amp; Quality</option>
+                        <option value="Contracts & Variation Orders">Contracts &amp; Variation Orders</option>
+                        <option value="Payroll & Claims">Payroll &amp; Claims</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="recordSecurityGrading">Security Classification Grading</label>
+                    <select id="recordSecurityGrading" name="securityGrading">
+                        <option value="Public">Public</option>
+                        <option value="Internal" selected>Internal</option>
+                        <option value="Confidential">Confidential</option>
+                        <option value="Strictly Confidential">Strictly Confidential</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="registrationDate">Registration Date</label>
+                    <input type="date" id="registrationDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="recordFormat">Record Format</label>
+                    <select id="recordFormat" required>
+                        <option value="">Select Format</option>
+                        <option value="Electronic">Electronic</option>
+                        <option value="Physical">Physical</option>
+                        <option value="Both">Both</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="recordStatus">Record Status</label>
+                    <select id="recordStatus" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="storageLocation">Storage Location</label>
+                    <input type="text" id="storageLocation" placeholder="Physical or digital location">
+                </div>
+
+                <div class="form-group full-width">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                        <input type="checkbox" id="recordLegalHold" name="legalHold" value="1" style="width:auto;">
+                        <span>Legal Hold (Freeze retention &amp; disposition)</span>
+                    </label>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="recordDescription">Record Description</label>
+                    <textarea id="recordDescription" rows="3" placeholder="Enter a short description of the record"></textarea>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="recordFile">Attach Document</label>
+                    <input type="file" id="recordFile" accept=".pdf,.doc,.docx,.xls,.xlsx">
+                    <small class="field-hint">Accepted formats: PDF, DOC, DOCX, XLS and XLSX. Maximum file size: 10 MB.</small>
+                    <div id="currentFile" class="current-file"></div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="cancelRegisterForm" class="cancel-btn">Cancel</button>
+                <button type="button" id="saveRecord" class="save-btn">Save Record</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="modal-overlay" id="detailsModal">
+    <div class="modal details-modal">
+        <div class="modal-header">
+            <div>
+                <h2>Record Details</h2>
+                <p>View complete record information.</p>
+            </div>
+            <button type="button" id="closeDetailsModal" class="close-btn">&times;</button>
+        </div>
+
+        <div id="recordDetails" class="details-grid"></div>
+
+        <div class="modal-footer">
+            <button type="button" id="detailsCloseButton" class="cancel-btn">Close</button>
+            <button type="button" id="detailsEditButton" class="save-btn">Edit Record</button>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal confirmation-modal">
+        <div class="modal-header">
+            <div>
+                <h2>Move to Recycle Bin?</h2>
+                <p>This record will be removed from the active records list.</p>
+            </div>
+            <button type="button" id="closeDeleteModal" class="close-btn">&times;</button>
+        </div>
+
+        <p class="confirmation-text" id="deleteRecordName"></p>
+
+        <div class="modal-footer">
+            <button type="button" id="cancelDelete" class="cancel-btn">Cancel</button>
+            <button type="button" id="confirmDelete" class="danger-btn">Move to Recycle Bin</button>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal-overlay" id="correspondenceModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2>Register Correspondence</h2>
+                <p>Log an incoming or outgoing official document.</p>
+            </div>
+            <button type="button" id="closeCorrModal" class="close-btn">&times;</button>
+        </div>
+
+        <form id="correspondenceForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="corrRef">Reference No</label>
+                    <input type="text" id="corrRef" placeholder="e.g. KACC/IN/2026/020" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="corrType">Type</label>
+                    <select id="corrType" required>
+                        <option value="Incoming">Incoming</option>
+                        <option value="Outgoing">Outgoing</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="corrSubject">Subject</label>
+                    <input type="text" id="corrSubject" placeholder="Enter letter subject" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="corrParty">Sender / Recipient</label>
+                    <input type="text" id="corrParty" placeholder="Organization or person name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="corrDepartment">Department</label>
+                    <select id="corrDepartment" required>
+                        <option value="Finance">Finance</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="QS">QS</option>
+                        <option value="Administration">Administration</option>
+                        <option value="Human Resources">Human Resources</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="corrDate">Date</label>
+                    <input type="date" id="corrDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="corrStatus">Status</label>
+                    <select id="corrStatus" required>
+                        <option value="Pending">Pending</option>
+                        <option value="Reviewed">Reviewed</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="cancelCorrModal" class="cancel-btn">Cancel</button>
+                <button type="button" id="saveCorrBtn" class="save-btn">Save Correspondence</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="modal-overlay" id="userModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2>Add System User</h2>
+                <p>Create a staff account and assign an access role.</p>
+            </div>
+            <button type="button" id="closeUserModal" class="close-btn">&times;</button>
+        </div>
+
+        <form id="userForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="userStaffId">Staff ID</label>
+                    <input type="text" id="userStaffId" placeholder="e.g. EMP-004" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="userFullName">Full Name</label>
+                    <input type="text" id="userFullName" placeholder="Enter full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="userEmail">Email Address</label>
+                    <input type="email" id="userEmail" placeholder="name@kacc.com.my" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="userDepartment">Department</label>
+                    <select id="userDepartment" required>
+                        <option value="Finance">Finance</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="QS">QS</option>
+                        <option value="Administration">Administration</option>
+                        <option value="Human Resources">Human Resources</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="userRole">Access Role</label>
+                    <select id="userRole" required>
+                        <option value="Administrator">Administrator</option>
+                        <option value="Document Controller">Document Controller</option>
+                        <option value="HOD">HOD</option>
+                        <option value="CEO">CEO</option>
+                        <option value="Department Staff">Department Staff</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="cancelUserModal" class="cancel-btn">Cancel</button>
+                <button type="button" id="saveUserBtn" class="save-btn">Create User</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</div>
+
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+<script src="script.js"></script>
+
+</body>
+</html>
